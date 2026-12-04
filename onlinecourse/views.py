@@ -25,7 +25,7 @@ def submit(request, course_id):
     submission = Submission.objects.create(enrollment=enrollment)
     choices = Choice.objects.filter(question__course=course, id__in=extract_answers(request))
     submission.choices.set(choices)
-    return redirect('onlinecourse:exam_result', course_id=course.id, submission_id=submission.id)
+    return redirect('onlinecourse:show_exam_result', course_id=course.id, submission_id=submission.id)
 
 
 def extract_answers(request):
@@ -53,6 +53,7 @@ def show_exam_result(request, course_id, submission_id):
     score = sum(q.grade for q in questions if q.is_get_score(selected_ids))
     grade = round(score * 100 / total_possible, 2) if total_possible else 0
     context = {'course': course, 'grade': grade, 'choices': choices,
+               'selected_ids': selected_ids,
                'score': score, 'total_possible': total_possible,
                'passed': grade > 80}
     return render(request, 'onlinecourse/exam_result_bootstrap.html', context)
